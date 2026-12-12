@@ -12,6 +12,7 @@ PRIORITIES = ["Low", "Medium", "High", "Critical"]
 def show_page():
     config = st.session_state.db_config
     st.header("Tasks")
+    components.show_flash_message()
     projects = operations.get_projects(config)
     members = operations.get_team_members(config)
     tasks = operations.get_tasks(config)
@@ -58,7 +59,9 @@ def show_page():
                         "assigned_to": member_map[assignee], "project_id": project_map[project],
                         "status": status, "priority": priority, "deadline": deadline
                     })
-                    st.success("Task created.")
+                    components.set_flash_message(
+                        "Task created successfully! 🎉"
+                    )
                     st.rerun()
 
     with manage_tab:
@@ -96,11 +99,20 @@ def show_page():
                         "assigned_to": member_map[assignee], "project_id": project_map[project],
                         "status": status, "priority": priority, "deadline": deadline
                     })
-                    st.success("Task updated.")
+                    components.set_flash_message(
+                        "Task updated successfully! ✅"
+                    )
                     st.rerun()
 
-            if st.checkbox("Confirm task deletion", key=f"delete_task_{selected['id']}"):
-                if st.button("Delete Selected Task", type="primary"):
-                    operations.delete_task(config, selected["id"])
-                    st.success("Task deleted.")
-                    st.rerun()
+            if st.button(
+                    "🗑️ Delete Selected Task",
+                    type="primary",
+                    key=f"delete_task_{selected['id']}"
+            ):
+                components.confirm_delete(
+                    item_name=selected["title"],
+                    delete_action=lambda: operations.delete_task(
+                        config, selected["id"]
+                    ),
+                    success_message="Task deleted successfully! 🗑️"
+                )

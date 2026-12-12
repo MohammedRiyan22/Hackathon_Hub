@@ -103,15 +103,6 @@ def initialize_database(config):
             )
         """)
 
-
-        # Backward compatibility: earlier versions used the column name "type".
-        cursor.execute("SHOW COLUMNS FROM resources")
-        resource_columns = {row[0] for row in cursor.fetchall()}
-        if "type" in resource_columns and "resource_type" not in resource_columns:
-            cursor.execute(
-                "ALTER TABLE resources CHANGE COLUMN `type` `resource_type` VARCHAR(80) NOT NULL"
-            )
-
         default_categories = [
             ("Artificial Intelligence",),
             ("Machine Learning",),

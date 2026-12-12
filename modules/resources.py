@@ -13,6 +13,7 @@ RESOURCE_TYPES = [
 def show_page():
     config = st.session_state.db_config
     st.header("Resources")
+    components.show_flash_message()
     st.caption("Keep useful links and project materials in one place.")
 
     projects = operations.get_projects(config)
@@ -23,9 +24,47 @@ def show_page():
 
     with view_tab:
         if resources:
-            search = st.text_input("Search resources", key="resource_search").lower()
-            filtered = [r for r in resources if search in r["name"].lower() or search in r["resource_type"].lower()]
-            components.display_table(filtered, ["id", "name", "resource_type", "link", "project_name"])
+
+            search = st.text_input(
+                "Search resources",
+                key="resource_search"
+            ).lower()
+
+            filtered = [
+                r for r in resources
+                if search in r["name"].lower()
+                   or search in r["resource_type"].lower()
+                   or search in r["project_name"].lower()
+            ]
+
+            if filtered:
+
+                for resource in filtered:
+                    with st.container(border=True):
+                        col1, col2 = st.columns([4, 1])
+
+                        with col1:
+                            st.subheader(resource["name"])
+
+                            st.caption(
+                                f'{resource["resource_type"]} | '
+                                f'{resource["project_name"]}'
+                            )
+
+                            st.markdown(
+                                f'🔗 [{resource["link"]}]({resource["link"]})'
+                            )
+
+                        with col2:
+                            st.link_button(
+                                "Open ↗",
+                                resource["link"],
+                                use_container_width=True
+                            )
+
+            else:
+                st.info("No matching resources found.")
+
         else:
             st.info("No resources have been added yet.")
 
@@ -48,7 +87,9 @@ def show_page():
                         "name": name.strip(), "resource_type": resource_type,
                         "link": link.strip(), "project_id": project_map[project]
                     })
-                    st.success("Resource added.")
+                    components.set_flash_message(
+                        "Resource added successfully! 🎉"
+                    )
                     st.rerun()
 
     with manage_tab:
@@ -60,8 +101,15 @@ def show_page():
             st.write(f'**Type:** {selected["resource_type"]}')
             st.write(f'**Project:** {selected["project_name"]}')
             st.write(f'**Link:** {selected["link"]}')
-            if st.checkbox("Confirm resource deletion", key=f"delete_resource_{selected['id']}"):
-                if st.button("Delete Selected Resource", type="primary"):
-                    operations.delete_resource(config, selected["id"])
-                    st.success("Resource deleted.")
-                    st.rerun()
+            if st.button(
+                    "🗑️ Delete Selected Resource",
+                    type="primary",
+                    key=f"delete_resource_{selected['id']}"
+            ):
+                components.confirm_delete(
+                    item_name=selected["name"],
+                    delete_action=lambda: operations.delete_resource(
+                        config, selected["id"]
+                    ),
+                    success_message="Resource deleted successfully! 🗑️"
+                )

@@ -7,6 +7,7 @@ import utils
 def show_page():
     config = st.session_state.db_config
     st.header("Teams")
+    components.show_flash_message()
     members = operations.get_team_members(config)
     projects = operations.get_projects(config)
     project_map = {f'{p["name"]} (ID: {p["id"]})': p["id"] for p in projects}
@@ -43,7 +44,9 @@ def show_page():
                     "role": role.strip(), "skills": skills.strip(),
                     "project_id": project_map.get(project)
                 })
-                st.success("Team member added.")
+                components.set_flash_message(
+                    "Team member added successfully! 🎉"
+                )
                 st.rerun()
 
     with manage_tab:
@@ -76,11 +79,20 @@ def show_page():
                         "role": role.strip(), "skills": skills.strip(),
                         "project_id": project_map.get(project)
                     })
-                    st.success("Team member updated.")
+                    components.set_flash_message(
+                        "Team member updated successfully! ✅"
+                    )
                     st.rerun()
 
-            if st.checkbox("Confirm member deletion", key=f"delete_member_{selected['id']}"):
-                if st.button("Delete Selected Member", type="primary"):
-                    operations.delete_team_member(config, selected["id"])
-                    st.success("Team member deleted.")
-                    st.rerun()
+            if st.button(
+                    "🗑️ Delete Selected Member",
+                    type="primary",
+                    key=f"delete_member_{selected['id']}"
+            ):
+                components.confirm_delete(
+                    item_name=selected["name"],
+                    delete_action=lambda: operations.delete_team_member(
+                        config, selected["id"]
+                    ),
+                    success_message="Team member deleted successfully! 🗑️"
+                )

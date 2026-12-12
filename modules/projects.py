@@ -12,6 +12,7 @@ PRIORITIES = ["Low", "Medium", "High", "Critical"]
 def show_page():
     config = st.session_state.db_config
     st.header("Projects")
+    components.show_flash_message()
     categories = operations.get_categories(config)
     projects = operations.get_projects(config)
     category_map = {item["name"]: item["id"] for item in categories}
@@ -55,7 +56,9 @@ def show_page():
                     "github_link": github.strip(), "start_date": start_date, "deadline": deadline,
                     "status": status, "priority": priority
                 })
-                st.success("Project created successfully.")
+                components.set_flash_message(
+                    "Project created successfully! 🎉"
+                )
                 st.rerun()
 
     with manage_tab:
@@ -95,11 +98,20 @@ def show_page():
                         "github_link": github.strip(), "start_date": start_date, "deadline": deadline,
                         "status": status, "priority": priority
                     })
-                    st.success("Project updated.")
+                    components.set_flash_message(
+                        "Project updated successfully! ✅"
+                    )
                     st.rerun()
 
-            if st.checkbox("Confirm project deletion", key=f"delete_project_{selected['id']}"):
-                if st.button("Delete Selected Project", type="primary"):
-                    operations.delete_project(config, selected["id"])
-                    st.success("Project deleted.")
-                    st.rerun()
+            if st.button(
+                    "🗑️ Delete Selected Project",
+                    type="primary",
+                    key=f"delete_project_{selected['id']}"
+            ):
+                components.confirm_delete(
+                    item_name=selected["name"],
+                    delete_action=lambda: operations.delete_project(
+                        config, selected["id"]
+                    ),
+                    success_message="Project deleted successfully! 🗑️"
+                )
