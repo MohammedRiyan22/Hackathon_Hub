@@ -79,8 +79,6 @@ Enter your MySQL host, port, username, password, and database name in the sideba
 
 The application automatically creates the database and required tables if they do not already exist.
 
-The application automatically creates the database and required tables if they do not already exist. The Resources table uses `resource_type` as its column name.
-
 ## User Experience Enhancements
 
 - **Success Notifications:** Displays confirmation messages after successful create, update, and delete operations.
